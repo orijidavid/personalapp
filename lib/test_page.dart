@@ -3,6 +3,7 @@ import 'package:personalapp/otp_screen.dart';
 import 'package:personalapp/services/orders_history_page.dart';
 import 'package:personalapp/services/payment_method_page.dart';
 import 'package:personalapp/settings_page.dart';
+import 'package:personalapp/tracking_page.dart';
 import 'custom_widgets/item_widget.dart';
 import 'model/items.dart';
 import 'package:personalapp/profile/profile_screen.dart';
@@ -87,6 +88,17 @@ class _TestPageState extends State<TestPage> {
         context,
         MaterialPageRoute(
           builder: (context) => PaymentMethodPage(),
+        ),
+      );
+
+      return;
+    }
+
+    if (label == 'Tracking') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => TrackingPage(),
         ),
       );
 
