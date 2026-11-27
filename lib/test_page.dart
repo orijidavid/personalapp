@@ -128,186 +128,229 @@ class _TestPageState extends State<TestPage> {
             child: Column(
               children: [
                 // Blue balance section
+
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.only(bottom: 80),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
                   decoration: BoxDecoration(
                     color: Colors.blue,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(0),
                   ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Header
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          8,
-                          20,
-                          8,
-                          20,
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.person_outline,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Welcome back,',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                'Hello You',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                              showSearch(
+                                context: context,
+                                delegate: MenuSearchDelegate(
+                                  items: _items,
+                                  onSelected: _openMenuScreen,
+                                ),
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.search_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      // Balance
+                      const Text(
+                        'Available Balance',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      const Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            '₦',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            '200,000.00',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 1),
+
+                      // Transaction summary
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
                           children: [
                             const Icon(
-                              Icons.person,
-                              size: 50,
+                              Icons.arrow_downward_rounded,
+                              color: Color(0xFF8FF0B0),
+                              size: 12,
                             ),
                             const SizedBox(width: 8),
                             const Text(
-                              'Hello You',
+                              '₦20,000',
                               style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 20,
+                                color: Colors.white,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                showSearch(
-                                  context: context,
-                                  delegate: MenuSearchDelegate(
-                                    items: _items,
-                                    onSelected: _openMenuScreen,
-                                  ),
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.search,
-                                size: 30,
-                              ),
+                            Container(
+                              height: 20,
+                              width: 1,
+                              color: Colors.white30,
                             ),
-                          ],
-                        ),
-                      ),
-
-                      // Balance
-                      const Text(
-                        'Naira: 200000',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.arrow_circle_down,
-                              size: 30,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Naira: 20,000',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(width: 4),
-                            Text(
+                            const SizedBox(width: 12),
+                            const Text(
                               'Today',
                               style: TextStyle(
-                                color: Colors.black,
+                                color: Colors.white70,
                                 fontSize: 12,
-                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
                         ),
                       ),
 
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 5),
 
-                      // Deposit and Withdraw
+                      // Action buttons
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          SizedBox(
-                            height: 50,
-                            width: 150,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    const MenuDestinationScreen(
-                                      title: 'Deposit',
+                          Expanded(
+                            child: SizedBox(
+                              height: 40,
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                      const MenuDestinationScreen(
+                                        title: 'Deposit',
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(50),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.add_circle_outline,
+                                  size: 21,
                                 ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.arrow_circle_down,
-                                    color: Colors.white,
-                                    size: 20,
+                                label: const Text('Deposit'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFF17458A),
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Deposit',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  textStyle: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                          SizedBox(
-                            height: 50,
-                            width: 150,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                    const MenuDestinationScreen(
-                                      title: 'Withdraw',
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: SizedBox(
+                              height: 40,
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                      const MenuDestinationScreen(
+                                        title: 'Withdraw',
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(50),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.arrow_upward_rounded,
+                                  size: 21,
                                 ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.arrow_circle_up,
-                                    color: Colors.black,
-                                    size: 20,
+                                label: const Text('Withdraw'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(
+                                    color: Colors.white70,
                                   ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Withdraw',
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                ],
+                                  textStyle: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -316,6 +359,7 @@ class _TestPageState extends State<TestPage> {
                     ],
                   ),
                 ),
+
               ],
             ),
           ),
