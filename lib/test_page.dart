@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:personalapp/customer_care_page.dart';
 import 'package:personalapp/services/orders_history_page.dart';
 import 'package:personalapp/services/payment_method_page.dart';
 import 'package:personalapp/settings_page.dart';
@@ -31,8 +32,8 @@ const List<MenuItem> _items = [
     Color(0xFFE5484D),
   ),
   MenuItem(
-    'Analytics',
-    Icons.pie_chart_rounded,
+    'Customer Care',
+    Icons.support_agent,
     Color(0xFFF2842C),
   ),
   MenuItem(
@@ -98,6 +99,17 @@ class _TestPageState extends State<TestPage> {
         context,
         MaterialPageRoute(
           builder: (context) => TrackingPage(),
+        ),
+      );
+
+      return;
+    }
+
+    if (label == 'Customer Care') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CustomerCarePage(),
         ),
       );
 
@@ -417,8 +429,8 @@ class MenuDestinationScreen extends StatelessWidget {
         return Icons.credit_card_rounded;
       case 'Tracking':
         return Icons.screen_search_desktop_rounded;
-      case 'Analytics':
-        return Icons.pie_chart_rounded;
+      case 'Customer Care':
+        return Icons.support_agent;
       case 'Settings':
         return Icons.build_circle_rounded;
       case 'Deposit':
