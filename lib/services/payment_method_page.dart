@@ -53,10 +53,11 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                         fontWeight: FontWeight.w500,
                       ),),
 
-                      Icon(
-                        Icons.account_circle_outlined,
-                        size: 35,
-                        color: Colors.black,
+                      Image.asset(
+                        'assets/images/steam avatar.png',
+                        width: 30,
+                        height: 30,
+                        fit: BoxFit.cover,
                       ),
                     ],
                   ),

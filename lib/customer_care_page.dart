@@ -37,7 +37,7 @@ class CustomerCarePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+
 
       appBar: AppBar(
         title: const Text(
@@ -47,7 +47,6 @@ class CustomerCarePage extends StatelessWidget {
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
         elevation: 0,
       ),
 
@@ -63,7 +62,6 @@ class CustomerCarePage extends StatelessWidget {
               const Icon(
                 Icons.support_agent,
                 size: 80,
-                color: Colors.black,
               ),
 
               const SizedBox(height: 15),

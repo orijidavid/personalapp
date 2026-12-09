@@ -2,13 +2,17 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({
+    super.key,
+  });
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  get themeMode => null;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,8 +91,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 )),
         
                 SizedBox(height: 30,),
-        
-        
+
+                ElevatedButton(
+                  onPressed: (){},
+                  child: Text("Change Dark Mode"),
+                ),
               ],
             ),
             ),

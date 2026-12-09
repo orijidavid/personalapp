@@ -9,7 +9,11 @@ import 'model/items.dart';
 import 'package:personalapp/profile/profile_screen.dart';
 
 class TestPage extends StatefulWidget {
-  const TestPage({super.key});
+  const TestPage({
+    super.key,
+  });
+
+
 
   @override
   State<TestPage> createState() => _TestPageState();
@@ -49,6 +53,8 @@ const List<MenuItem> _items = [
 ];
 
 class _TestPageState extends State<TestPage> {
+
+
   void _openMenuScreen(String label) {
     if (label == 'Profile') {
       Navigator.push(
@@ -143,7 +149,7 @@ class _TestPageState extends State<TestPage> {
 
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
+                  padding: const EdgeInsets.fromLTRB(20, 33, 20, 48),
                   decoration: BoxDecoration(
                     color: Colors.blue,
                     borderRadius: BorderRadius.circular(0),
@@ -160,11 +166,13 @@ class _TestPageState extends State<TestPage> {
                               color: Colors.white.withOpacity(0.15),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.person_outline,
-                              color: Colors.white,
-                              size: 28,
+                            child: Image.asset(
+                              'assets/images/steam avatar.png',
+                              width: 30,
+                              height: 30,
+                              fit: BoxFit.cover,
                             ),
+
                           ),
                           const SizedBox(width: 12),
                           const Column(
@@ -207,7 +215,7 @@ class _TestPageState extends State<TestPage> {
                         ],
                       ),
 
-                      const SizedBox(height: 25),
+                      const SizedBox(height: 10),
 
                       // Balance
                       const Text(
@@ -304,16 +312,16 @@ class _TestPageState extends State<TestPage> {
                                     MaterialPageRoute(
                                       builder: (context) =>
                                       const MenuDestinationScreen(
-                                        title: 'Deposit',
+                                        title: 'Buy Items',
                                       ),
                                     ),
                                   );
                                 },
                                 icon: const Icon(
-                                  Icons.add_circle_outline,
+                                  Icons.add_shopping_cart,
                                   size: 21,
                                 ),
-                                label: const Text('Deposit'),
+                                label: const Text('Buy Items'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
                                   foregroundColor: const Color(0xFF17458A),
