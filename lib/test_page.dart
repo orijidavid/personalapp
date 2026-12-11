@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:personalapp/customer_care_page.dart';
+import 'package:personalapp/services/buy_items_page.dart';
 import 'package:personalapp/services/orders_history_page.dart';
 import 'package:personalapp/services/payment_method_page.dart';
 import 'package:personalapp/settings_page.dart';
@@ -7,8 +8,12 @@ import 'package:personalapp/tracking_page.dart';
 import 'custom_widgets/item_widget.dart';
 import 'model/items.dart';
 import 'package:personalapp/profile/profile_screen.dart';
+import 'package:personalapp/services/wallet_store.dart';
+import 'package:personalapp/services/order_history_store.dart';
+import 'package:intl/intl.dart';
 
 class TestPage extends StatefulWidget {
+
   const TestPage({
     super.key,
   });
@@ -16,7 +21,7 @@ class TestPage extends StatefulWidget {
 
 
   @override
-  State<TestPage> createState() => _TestPageState();
+      State<TestPage> createState() => _TestPageState();
 }
 
 const List<MenuItem> _items = [
@@ -54,6 +59,19 @@ const List<MenuItem> _items = [
 
 class _TestPageState extends State<TestPage> {
 
+  double _getTodaySpending(List<OrderRecord> orders) {
+    final now = DateTime.now();
+
+    return orders
+        .where((order) =>
+    order.date.year == now.year &&
+        order.date.month == now.month &&
+        order.date.day == now.day)
+        .fold<double>(
+      0.0,
+          (sum, order) => sum + order.total,
+    );
+  }
 
   void _openMenuScreen(String label) {
     if (label == 'Profile') {
@@ -93,7 +111,7 @@ class _TestPageState extends State<TestPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PaymentMethodPage(),
+          builder: (context) => PaymentMethodPage(cartItems: [],),
         ),
       );
 
@@ -120,6 +138,16 @@ class _TestPageState extends State<TestPage> {
       );
 
       return;
+    }
+
+    if (label == 'Buy Items'){
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+           builder: (context) => BuyItemsPage(),
+        ),
+      );
+       return;
     }
 
 
@@ -172,7 +200,6 @@ class _TestPageState extends State<TestPage> {
                               height: 30,
                               fit: BoxFit.cover,
                             ),
-
                           ),
                           const SizedBox(width: 12),
                           const Column(
@@ -228,74 +255,105 @@ class _TestPageState extends State<TestPage> {
 
                       const SizedBox(height: 8),
 
-                      const Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            '₦',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          Text(
-                            '200,000.00',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
+                      ValueListenableBuilder<double>(
+                        valueListenable: WalletStore.balance,
+                        builder: (context, balance, child) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const Text(
+                                '₦',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                NumberFormat('#,##0.00').format(balance),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
 
                       const SizedBox(height: 1),
 
-                      // Transaction summary
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.arrow_downward_rounded,
-                              color: Color(0xFF8FF0B0),
-                              size: 12,
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              '₦20,000',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                      // Daily transaction summary
+
+                      ValueListenableBuilder<List<OrderRecord>>(
+                        valueListenable: OrderHistoryStore.orders,
+                        builder: (context, orders, child) {
+                          final todaySpending = _getTodaySpending(orders);
+
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => OrdersHistoryPage(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.arrow_downward_rounded,
+                                    color: Color(0xFF8FF0B0),
+                                    size: 12,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '₦${NumberFormat('#,##0.00').format(todaySpending)}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Container(
+                                    height: 20,
+                                    width: 1,
+                                    color: Colors.white30,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  const Text(
+                                    'Today',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  const Icon(
+                                    Icons.chevron_right,
+                                    color: Colors.white70,
+                                    size: 16,
+                                  ),
+                                ],
                               ),
                             ),
-                            const Spacer(),
-                            Container(
-                              height: 20,
-                              width: 1,
-                              color: Colors.white30,
-                            ),
-                            const SizedBox(width: 12),
-                            const Text(
-                              'Today',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
+
 
                       const SizedBox(height: 5),
 
@@ -311,9 +369,7 @@ class _TestPageState extends State<TestPage> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) =>
-                                      const MenuDestinationScreen(
-                                        title: 'Buy Items',
-                                      ),
+                                      const BuyItemsPage(),
                                     ),
                                   );
                                 },
@@ -485,7 +541,7 @@ class MenuDestinationScreen extends StatelessWidget {
         return Icons.support_agent;
       case 'Settings':
         return Icons.build_circle_rounded;
-      case 'Deposit':
+      case 'Buy Items':
         return Icons.arrow_circle_down;
       case 'Withdraw':
         return Icons.arrow_circle_up;
