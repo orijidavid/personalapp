@@ -28,9 +28,10 @@ class AuthController {
       );
 
       return result.user;
+
     } catch (e) {
       print('Registration error: $e');
-      return null;
+      rethrow;
     }
   }
 }

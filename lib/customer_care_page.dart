@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +9,7 @@ class CustomerCarePage extends StatelessWidget {
   final String email = 'support@example.com';
   final String phone = '+2348012345678';
 
+  // Open email application
   Future<void> sendEmail() async {
     final Uri emailUri = Uri.parse(
       'mailto:$email?subject=Feedback',
@@ -22,6 +24,7 @@ class CustomerCarePage extends StatelessWidget {
       debugPrint('Could not open email application: $e');
     }
   }
+
   // Open phone dialler
   Future<void> makeCall() async {
     final Uri phoneUri = Uri(
@@ -29,15 +32,42 @@ class CustomerCarePage extends StatelessWidget {
       path: phone,
     );
 
-    if (await canLaunchUrl(phoneUri)) {
-      await launchUrl(phoneUri);
+    try {
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(
+          phoneUri,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (e) {
+      debugPrint('Could not open phone dialler: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
 
+    // Detect current theme
+    final bool isDarkMode =
+        Theme.of(context).brightness == Brightness.dark;
+
+    // Theme-dependent colours
+    final Color cardColor = isDarkMode
+        ? const Color(0xFF252525)
+        : Colors.grey.shade100;
+
+    final Color primaryTextColor = isDarkMode
+        ? Colors.white
+        : Colors.black87;
+
+    final Color secondaryTextColor = isDarkMode
+        ? Colors.grey.shade400
+        : Colors.grey.shade600;
+
+    final Color backgroundColor = Theme.of(context).scaffoldBackgroundColor;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
 
       appBar: AppBar(
         title: const Text(
@@ -48,10 +78,12 @@ class CustomerCarePage extends StatelessWidget {
         ),
         centerTitle: true,
         elevation: 0,
+        backgroundColor: backgroundColor,
+        foregroundColor: primaryTextColor,
       ),
 
-      body: SingleChildScrollView(
-        child: Padding(
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
 
           child: Column(
@@ -59,78 +91,108 @@ class CustomerCarePage extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              const Icon(
-                Icons.support_agent,
-                size: 80,
+              // Header Icon
+              CircleAvatar(
+                radius: 45,
+                backgroundColor: isDarkMode
+                    ? Colors.green.shade900
+                    : Colors.green.shade50,
+                child: const Icon(
+                  Icons.support_agent,
+                  size: 55,
+                  color: Colors.green,
+                ),
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 20),
 
-              const Text(
+              Text(
                 'How can we help you?',
                 style: TextStyle(
                   fontSize: 23,
                   fontWeight: FontWeight.bold,
+                  color: primaryTextColor,
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Get in touch with our support team '
                     'through any of the options below.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey,
+                  color: secondaryTextColor,
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 35),
 
               // EMAIL SUPPORT SECTION
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(22),
+
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(15),
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isDarkMode
+                        ? Colors.white10
+                        : Colors.grey.shade200,
+                  ),
                 ),
 
                 child: Column(
                   children: [
 
-                    const Icon(
+                    Icon(
                       Icons.email_outlined,
-                      size: 40,
-                      color: Colors.black,
+                      size: 42,
+                      color: isDarkMode
+                          ? Colors.greenAccent
+                          : Colors.green.shade700,
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 15),
 
-                    const Text(
+                    Text(
                       'Email Support',
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
+                        color: primaryTextColor,
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
+
+                    Text(
+                      'Send us your questions, complaints '
+                          'or feedback.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: secondaryTextColor,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
 
                     Text(
                       email,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey,
+                        color: secondaryTextColor,
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
 
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 50,
 
                       child: ElevatedButton(
                         onPressed: sendEmail,
@@ -138,8 +200,9 @@ class CustomerCarePage extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
 
@@ -147,6 +210,7 @@ class CustomerCarePage extends StatelessWidget {
                           'Send Feedback',
                           style: TextStyle(
                             fontSize: 16,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -160,46 +224,67 @@ class CustomerCarePage extends StatelessWidget {
               // PHONE SUPPORT SECTION
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(22),
+
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(15),
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isDarkMode
+                        ? Colors.white10
+                        : Colors.grey.shade200,
+                  ),
                 ),
 
                 child: Column(
                   children: [
 
-                    const Icon(
+                    Icon(
                       Icons.phone_outlined,
-                      size: 40,
-                      color: Colors.black,
+                      size: 42,
+                      color: isDarkMode
+                          ? Colors.greenAccent
+                          : Colors.green.shade700,
                     ),
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 15),
 
-                    const Text(
+                    Text(
                       'Phone Support',
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
+                        color: primaryTextColor,
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
+
+                    Text(
+                      'Speak directly with our customer '
+                          'care representatives.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: secondaryTextColor,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
 
                     Text(
                       phone,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Colors.grey,
+                        color: secondaryTextColor,
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
 
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
+                      height: 50,
 
                       child: ElevatedButton(
                         onPressed: makeCall,
@@ -207,8 +292,9 @@ class CustomerCarePage extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
 
@@ -216,6 +302,7 @@ class CustomerCarePage extends StatelessWidget {
                           'Call Customer Care',
                           style: TextStyle(
                             fontSize: 16,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -223,6 +310,9 @@ class CustomerCarePage extends StatelessWidget {
                   ],
                 ),
               ),
+
+              const SizedBox(height: 25),
+
             ],
           ),
         ),

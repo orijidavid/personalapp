@@ -1,12 +1,14 @@
-import 'package:flutter/services.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+
 import 'package:personalapp/test_page.dart';
 import 'buy_items_page.dart';
 import 'package:personalapp/services/order_history_store.dart';
 import 'package:personalapp/services/wallet_store.dart';
 
 class PaymentMethodPage extends StatefulWidget {
-
   final List<CartItem> cartItems;
 
   const PaymentMethodPage({
@@ -23,19 +25,25 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
   late List<CartItem> cartItems;
 
-  // Original fee rates
   static const double taxRate = 0.08;
   static const double serviceFeeRate = 0.03;
 
   @override
   void initState() {
     super.initState();
-
-    // Create a separate cart list for this screen
     cartItems = List<CartItem>.from(widget.cartItems);
   }
 
-  // Calculate subtotal
+  // Currency formatting
+  String formatAmount(double amount) {
+    return NumberFormat.currency(
+      locale: 'en_NG',
+      symbol: '₦',
+      decimalDigits: 2,
+    ).format(amount);
+  }
+
+  // Subtotal
   int get subTotal {
     return cartItems.fold(
       0,
@@ -43,22 +51,16 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
     );
   }
 
-  // Calculate sales tax
-  double get salesTax {
-    return subTotal * taxRate;
-  }
+  // Sales tax
+  double get salesTax => subTotal * taxRate;
 
-  // Calculate service fee
-  double get serviceFee {
-    return subTotal * serviceFeeRate;
-  }
+  // Service fee
+  double get serviceFee => subTotal * serviceFeeRate;
 
-  // Calculate final total
-  double get total {
-    return subTotal + salesTax + serviceFee;
-  }
+  // Final total
+  double get total => subTotal + salesTax + serviceFee;
 
-  // Remove item from cart
+  // Remove item
   void removeItem(int index) {
     setState(() {
       cartItems.removeAt(index);
@@ -66,14 +68,13 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
   }
 
   // Four-digit PIN entry
-
-
-
   void showPinScreen() {
 
     final pinController = TextEditingController();
 
     bool isConfirmed = false;
+
+    final colors = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
       context: context,
@@ -95,54 +96,83 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.85,
+                  maxHeight:
+                  MediaQuery.of(context).size.height * 0.85,
                 ),
 
                 child: Material(
-                  color: Colors.white,
+                  color: colors.surface,
 
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(25),
+                    top: Radius.circular(28),
                   ),
 
                   clipBehavior: Clip.antiAlias,
 
                   child: ListView(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.all(25),
+                    padding: const EdgeInsets.all(26),
 
                     children: [
+
+                      // Small sheet handle
+                      Center(
+                        child: Container(
+                          height: 5,
+                          width: 45,
+                          decoration: BoxDecoration(
+                            color: colors.onSurfaceVariant
+                                .withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 25),
 
                       if (!isConfirmed) ...[
 
                         // PIN ENTRY SCREEN
-
-                        const Icon(
-                          Icons.lock_outline,
-                          size: 45,
-                          color: Colors.blue,
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        const Text(
-                          "Enter Purchase PIN",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.bold,
+                        Center(
+                          child: Container(
+                            height: 75,
+                            width: 75,
+                            decoration: BoxDecoration(
+                              color: colors.primaryContainer,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.lock_outline_rounded,
+                              size: 35,
+                              color: colors.onPrimaryContainer,
+                            ),
                           ),
                         ),
 
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 20),
 
-                        const Text(
-                          "Enter your 4-digit PIN to authorize this purchase.",
+                        Text(
+                          'Enter Purchase PIN',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: colors.onSurface,
+                          ),
                         ),
 
-                        const SizedBox(height: 25),
+                        const SizedBox(height: 9),
+
+                        Text(
+                          'Enter your 4-digit PIN to authorize this purchase.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+
+                        const SizedBox(height: 28),
 
                         Center(
                           child: SizedBox(
@@ -161,23 +191,37 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                                 LengthLimitingTextInputFormatter(4),
                               ],
 
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 25,
                                 letterSpacing: 15,
+                                color: colors.onSurface,
                               ),
 
                               decoration: InputDecoration(
-                                counterText: "",
-                                hintText: "••••",
+                                counterText: '',
+                                hintText: '••••',
+                                filled: true,
+                                fillColor:
+                                colors.surfaceContainerHighest,
 
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                hintStyle: TextStyle(
+                                  color: colors.onSurfaceVariant
+                                      .withOpacity(0.5),
+                                ),
+
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                  BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: colors.outlineVariant,
+                                  ),
                                 ),
 
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  borderSide: const BorderSide(
-                                    color: Colors.blue,
+                                  borderRadius:
+                                  BorderRadius.circular(14),
+                                  borderSide: BorderSide(
+                                    color: colors.primary,
                                     width: 2,
                                   ),
                                 ),
@@ -192,40 +236,47 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
                         const SizedBox(height: 25),
 
+                        // CONFIRM PIN BUTTON
                         SizedBox(
-                          height: 50,
+                          height: 52,
                           width: double.infinity,
 
                           child: ElevatedButton(
                             onPressed: pinController.text.length == 4
                                 ? () {
 
-                              FocusScope.of(sheetContext).unfocus();
+                              FocusScope.of(sheetContext)
+                                  .unfocus();
 
-                              final paymentSuccessful = WalletStore.deduct(total);
+                              final paymentSuccessful =
+                              WalletStore.deduct(total);
 
                               if (!paymentSuccessful) {
-                                ScaffoldMessenger.of(this.context).showSnackBar(
+                                ScaffoldMessenger.of(this.context)
+                                    .showSnackBar(
                                   const SnackBar(
-                                    content: Text('Insufficient wallet balance.'),
+                                    content: Text(
+                                      'Insufficient wallet balance.',
+                                    ),
                                   ),
                                 );
                                 return;
                               }
-                              // Save confirmed order to history
+
+                              // Save confirmed order
                               OrderHistoryStore.addOrder(
                                 items: cartItems.map((item) {
                                   return OrderLine(
                                     name: item.product.name,
                                     quantity: item.quantity,
-                                    lineTotal: item.totalPrice.toDouble(),
+                                    lineTotal:
+                                    item.totalPrice.toDouble(),
                                   );
                                 }).toList(),
 
                                 total: total.toDouble(),
                               );
 
-                              // Display the success screen
                               setSheetState(() {
                                 isConfirmed = true;
                               });
@@ -233,7 +284,26 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                             }
                                 : null,
 
-                            child: const Text("Confirm PIN"),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              disabledBackgroundColor:
+                              colors.surfaceContainerHighest,
+                              disabledForegroundColor:
+                              colors.onSurfaceVariant,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+
+                            child: const Text(
+                              'Confirm PIN',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
 
@@ -243,60 +313,99 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                           onPressed: () {
                             Navigator.pop(sheetContext);
                           },
-
-                          child: const Text("Cancel"),
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
                         ),
 
                       ] else ...[
 
                         // SUCCESS SCREEN
-
                         const SizedBox(height: 15),
 
-                        const Icon(
-                          Icons.check_circle,
-                          color: Colors.green,
-                          size: 85,
+                        const Center(
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.green,
+                            size: 85,
+                          ),
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 22),
 
-                        const Text(
-                          "Order Confirmed!",
+                        Text(
+                          'Order Confirmed!',
                           textAlign: TextAlign.center,
-
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green,
+                            color: colors.onSurface,
                           ),
                         ),
 
                         const SizedBox(height: 12),
 
-                        const Text(
-                          "You have successfully confirmed your order. "
-                              "Your order details have been accepted.",
-
+                        Text(
+                          'You have successfully confirmed your order. '
+                              'Your order details have been accepted.',
                           textAlign: TextAlign.center,
-
                           style: TextStyle(
-                            fontSize: 15,
-                            color: Colors.grey,
+                            fontSize: 14,
+                            height: 1.5,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+
+                        const SizedBox(height: 25),
+
+                        // PURCHASE TOTAL
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+
+                          child: Row(
+                            mainAxisAlignment:
+                            MainAxisAlignment.spaceBetween,
+                            children: [
+
+                              Text(
+                                'Amount paid',
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+
+                              Text(
+                                formatAmount(total),
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.onSurface,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
 
                         const SizedBox(height: 25),
 
                         SizedBox(
-                          height: 50,
+                          height: 52,
                           width: double.infinity,
 
                           child: ElevatedButton(
                             onPressed: () {
-                              Navigator.of(sheetContext).pushAndRemoveUntil(
+                              Navigator.of(sheetContext)
+                                  .pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (context) => const TestPage(),
+                                  builder: (context) =>
+                                  const TestPage(),
                                 ),
                                     (route) => false,
                               );
@@ -305,10 +414,14 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                               foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
 
                             child: const Text(
-                              "Done",
+                              'Done',
                               style: TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
@@ -316,9 +429,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                             ),
                           ),
                         ),
-
                       ],
-
                     ],
                   ),
                 ),
@@ -332,70 +443,202 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
     });
   }
 
-
-
-
-
-
   @override
   Widget build(BuildContext context) {
 
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDarkMode = theme.brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: colors.surface,
+
       appBar: AppBar(
-        title: const Text("Payment Methods"),
+        title: const Text(
+          'Payment Methods',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
         centerTitle: true,
+        backgroundColor: colors.surface,
+        foregroundColor: colors.onSurface,
+        elevation: 0,
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        physics: const BouncingScrollPhysics(),
+
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 25),
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
 
-            // Header
-            const Text(
-              "Confirm Order",
+            // HEADER
+            Text(
+              'Confirm Order',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 25,
                 fontWeight: FontWeight.bold,
+                color: colors.onSurface,
               ),
             ),
 
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
 
-            const Text(
-              "Review your selected items before payment.",
+            Text(
+              'Review your selected items before payment.',
               style: TextStyle(
-                color: Colors.grey,
                 fontSize: 13,
+                color: colors.onSurfaceVariant,
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
 
-            const Divider(),
+            // PAYMENT METHOD CARD
+            Container(
+              padding: const EdgeInsets.all(16),
 
-            // Selected items
-            const Text(
-              "Order Summary",
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
+              decoration: BoxDecoration(
+                color: isDarkMode
+                    ? const Color(0xFF17365D)
+                    : const Color(0xFF245A91),
+                borderRadius: BorderRadius.circular(18),
+              ),
+
+              child: Row(
+                children: [
+
+                  Container(
+                    height: 45,
+                    width: 45,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+
+                  const SizedBox(width: 13),
+
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+
+                        Text(
+                          'Payment Source',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+
+                        SizedBox(height: 4),
+
+                        Text(
+                          'Wallet Balance',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Icon(
+                    Icons.verified_user_outlined,
+                    color: Colors.white,
+                    size: 23,
+                  ),
+                ],
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(height: 25),
 
+            // ORDER SUMMARY HEADER
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+
+                Text(
+                  'Order Summary',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
+                  ),
+                ),
+
+                Text(
+                  '${cartItems.length} ${cartItems.length == 1 ? 'item' : 'items'}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+
+            // SELECTED ITEMS
             if (cartItems.isEmpty)
 
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(25),
-                  child: Text(
-                    "Your order is empty.",
-                    style: TextStyle(color: Colors.grey),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(25),
+
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: colors.outlineVariant.withOpacity(0.5),
                   ),
+                ),
+
+                child: Column(
+                  children: [
+
+                    Icon(
+                      Icons.shopping_cart_outlined,
+                      size: 45,
+                      color: colors.onSurfaceVariant,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Text(
+                      'Your order is empty',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: colors.onSurface,
+                      ),
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    Text(
+                      'Add some items before proceeding to payment.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               )
 
@@ -408,130 +651,192 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                 itemCount: cartItems.length,
 
                 separatorBuilder: (context, index) {
-                  return const SizedBox(height: 12);
+                  return const SizedBox(height: 10);
                 },
 
                 itemBuilder: (context, index) {
 
                   final item = cartItems[index];
 
-                  return Row(
-                    children: [
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 13,
+                    ),
 
-                      // Product icon
-                      Container(
-                        height: 45,
-                        width: 45,
-
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-
-                        child: Icon(
-                          item.product.icon,
-                          color: Colors.blue,
-                        ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(
+                        color: colors.outlineVariant.withOpacity(0.5),
                       ),
+                    ),
 
-                      const SizedBox(width: 12),
+                    child: Row(
+                      children: [
 
-                      // Product details
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                          children: [
+                        // PRODUCT ICON
+                        Container(
+                          height: 47,
+                          width: 47,
 
-                            Text(
-                              item.product.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
+                          decoration: BoxDecoration(
+                            color: isDarkMode
+                                ? const Color(0xFF263D58)
+                                : const Color(0xFFEAF2FF),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+
+                          child: Icon(
+                            item.product.icon,
+                            color: isDarkMode
+                                ? const Color(0xFF8AB4F8)
+                                : const Color(0xFF2467B2),
+                            size: 24,
+                          ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        // PRODUCT DETAILS
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+
+                              Text(
+                                item.product.name,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.onSurface,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
 
-                            Text(
-                              "${item.quantity} x "
-                                  "₦${item.product.price}",
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
+                              const SizedBox(height: 5),
+
+                              Text(
+                                '${item.quantity} x ${formatAmount(item.product.price.toDouble())}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
 
-                      // Price
-                      Text(
-                        "₦${item.totalPrice}",
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
+                              const SizedBox(height: 5),
 
-                      // Remove item
-                      IconButton(
-                        onPressed: () {
-                          removeItem(index);
-                        },
-
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: Colors.red,
+                              Text(
+                                formatAmount(item.totalPrice.toDouble()),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+
+                        // REMOVE ITEM
+                        IconButton(
+                          tooltip: 'Remove item',
+                          onPressed: () {
+                            removeItem(index);
+                          },
+
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: Colors.redAccent,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),
 
-            const SizedBox(height: 15),
+            const SizedBox(height: 25),
 
-            const Divider(),
+            // PRICE BREAKDOWN CARD
+            Container(
+              padding: const EdgeInsets.all(18),
 
-            // Price breakdown
-            buildPriceRow(
-              "Subtotal",
-              "₦$subTotal",
-            ),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainer,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: colors.outlineVariant.withOpacity(0.5),
+                ),
+              ),
 
-            buildPriceRow(
-              "Service Fee (3%)",
-              "₦${serviceFee.toStringAsFixed(2)}",
-            ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
 
-            buildPriceRow(
-              "Sales Tax (8%)",
-              "₦${salesTax.toStringAsFixed(2)}",
-            ),
-
-            const Divider(),
-
-            // Final total
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
 
-                  const Text(
-                    "Total",
+                  Text(
+                    'Payment Breakdown',
                     style: TextStyle(
-                      fontSize: 19,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
                     ),
                   ),
 
-                  Text(
-                    "₦${total.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  const SizedBox(height: 17),
+
+                  buildPriceRow(
+                    'Subtotal',
+                    formatAmount(subTotal.toDouble()),
+                  ),
+
+                  buildPriceRow(
+                    'Service Fee (3%)',
+                    formatAmount(serviceFee),
+                  ),
+
+                  buildPriceRow(
+                    'Sales Tax (8%)',
+                    formatAmount(salesTax),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Divider(
+                    color: colors.outlineVariant,
+                    height: 1,
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                    children: [
+
+                      Text(
+                        'Total Amount',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: colors.onSurface,
+                        ),
+                      ),
+
+                      Flexible(
+                        child: Text(
+                          formatAmount(total),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -539,9 +844,9 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
             const SizedBox(height: 25),
 
-            // Payment button
+            // PAY NOW BUTTON
             SizedBox(
-              height: 50,
+              height: 54,
               width: double.infinity,
 
               child: ElevatedButton(
@@ -550,28 +855,55 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
                     : showPinScreen,
 
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  disabledBackgroundColor:
+                  colors.surfaceContainerHighest,
+                  disabledForegroundColor:
+                  colors.onSurfaceVariant,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
                 ),
 
-                child: const Text(
-                  "Pay Now",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 19,
+                    ),
+
+                    const SizedBox(width: 9),
+
+                    const Text(
+                      'Pay Now',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
 
             Center(
-              child: TextButton(
+              child: TextButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: const Text("Back to Shopping"),
+
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  size: 17,
+                ),
+
+                label: const Text('Back to Shopping'),
               ),
             ),
           ],
@@ -580,29 +912,33 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
     );
   }
 
-  // Reusable price breakdown row
+  // REUSABLE PRICE BREAKDOWN ROW
   Widget buildPriceRow(String title, String amount) {
+
+    final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
 
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
         children: [
 
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.grey,
+            style: TextStyle(
+              fontSize: 13,
+              color: colors.onSurfaceVariant,
             ),
           ),
 
           Text(
             amount,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: colors.onSurface,
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:personalapp/customer_care_page.dart';
 import 'package:personalapp/services/buy_items_page.dart';
@@ -13,15 +14,10 @@ import 'package:personalapp/services/order_history_store.dart';
 import 'package:intl/intl.dart';
 
 class TestPage extends StatefulWidget {
-
-  const TestPage({
-    super.key,
-  });
-
-
+  const TestPage({super.key});
 
   @override
-      State<TestPage> createState() => _TestPageState();
+  State<TestPage> createState() => _TestPageState();
 }
 
 const List<MenuItem> _items = [
@@ -81,7 +77,6 @@ class _TestPageState extends State<TestPage> {
           builder: (context) => ProfileScreen(),
         ),
       );
-
       return;
     }
 
@@ -92,7 +87,6 @@ class _TestPageState extends State<TestPage> {
           builder: (context) => SettingsPage(),
         ),
       );
-
       return;
     }
 
@@ -103,7 +97,6 @@ class _TestPageState extends State<TestPage> {
           builder: (context) => OrdersHistoryPage(),
         ),
       );
-
       return;
     }
 
@@ -111,10 +104,9 @@ class _TestPageState extends State<TestPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PaymentMethodPage(cartItems: [],),
+          builder: (context) => PaymentMethodPage(cartItems: []),
         ),
       );
-
       return;
     }
 
@@ -125,7 +117,6 @@ class _TestPageState extends State<TestPage> {
           builder: (context) => TrackingPage(),
         ),
       );
-
       return;
     }
 
@@ -136,20 +127,18 @@ class _TestPageState extends State<TestPage> {
           builder: (context) => CustomerCarePage(),
         ),
       );
-
       return;
     }
 
-    if (label == 'Buy Items'){
+    if (label == 'Buy Items') {
       Navigator.push(
         context,
         MaterialPageRoute(
-           builder: (context) => BuyItemsPage(),
+          builder: (context) => BuyItemsPage(),
         ),
       );
-       return;
+      return;
     }
-
 
     Navigator.push(
       context,
@@ -161,49 +150,105 @@ class _TestPageState extends State<TestPage> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Column(
-              children: [
-                // Blue balance section
+    final bool isDarkMode =
+        Theme.of(context).brightness == Brightness.dark;
 
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(20, 33, 20, 48),
-                  decoration: BoxDecoration(
-                    color: Colors.blue,
-                    borderRadius: BorderRadius.circular(0),
+    final Color backgroundColor =
+        Theme.of(context).colorScheme.surface;
+
+    final Color cardColor =
+        Theme.of(context).colorScheme.surfaceContainerLow;
+
+    final Color primaryText =
+        Theme.of(context).colorScheme.onSurface;
+
+    final Color secondaryText =
+        Theme.of(context).colorScheme.onSurfaceVariant;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+
+      body: SafeArea(
+        bottom: false,
+
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+
+          slivers: [
+
+            // ==========================================
+            // WALLET HEADER
+            // ==========================================
+
+            SliverToBoxAdapter(
+              child: Container(
+                width: double.infinity,
+
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  22,
+                  20,
+                  25,
+                ),
+
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isDarkMode
+                        ? const [
+                      Color(0xFF17365D),
+                      Color(0xFF102947),
+                    ]
+                        : const [
+                      Color(0xFF2879D9),
+                      Color(0xFF1456A5),
+                    ],
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              shape: BoxShape.circle,
+
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(27),
+                    bottomRight: Radius.circular(27),
+                  ),
+                ),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+
+                    // TOP HEADER
+                    Row(
+                      children: [
+
+                        Container(
+                          padding: const EdgeInsets.all(3),
+
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(
+                              alpha: 0.18,
                             ),
+                            shape: BoxShape.circle,
+                          ),
+
+                          child: ClipOval(
                             child: Image.asset(
                               'assets/images/steam avatar.png',
-                              width: 30,
-                              height: 30,
+                              width: 42,
+                              height: 42,
                               fit: BoxFit.cover,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                            CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Welcome back,',
@@ -212,18 +257,36 @@ class _TestPageState extends State<TestPage> {
                                   fontSize: 12,
                                 ),
                               ),
+
+                              SizedBox(height: 3),
+
                               Text(
                                 'Hello You',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 14,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
-                          const Spacer(),
-                          IconButton(
+                        ),
+
+                        // SEARCH BUTTON
+                        Container(
+                          height: 43,
+                          width: 43,
+
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(
+                              alpha: 0.14,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+
                             onPressed: () {
                               showSearch(
                                 context: context,
@@ -233,233 +296,384 @@ class _TestPageState extends State<TestPage> {
                                 ),
                               );
                             },
+
                             icon: const Icon(
                               Icons.search_rounded,
                               color: Colors.white,
-                              size: 28,
+                              size: 24,
                             ),
                           ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // Balance
-                      const Text(
-                        'Available Balance',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
                         ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 27),
+
+                    // BALANCE LABEL
+                    const Text(
+                      'Available Balance',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
+                    ),
 
-                      const SizedBox(height: 8),
+                    const SizedBox(height: 5),
 
-                      ValueListenableBuilder<double>(
-                        valueListenable: WalletStore.balance,
-                        builder: (context, balance, child) {
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              const Text(
-                                '₦',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w500,
+                    // WALLET BALANCE
+                    ValueListenableBuilder<double>(
+                      valueListenable: WalletStore.balance,
+
+                      builder: (context, balance, child) {
+                        return Row(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.center,
+
+                          children: [
+
+                            const Text(
+                              '₦',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 25,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+
+                            const SizedBox(width: 3),
+
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+
+                                child: Text(
+                                  NumberFormat('#,##0.00')
+                                      .format(balance),
+
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 35,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.3,
+                                  ),
                                 ),
                               ),
-                              Text(
-                                NumberFormat('#,##0.00').format(balance),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
 
-                      const SizedBox(height: 1),
+                    const SizedBox(height: 20),
 
-                      // Daily transaction summary
+                    // TODAY'S SPENDING
+                    ValueListenableBuilder<List<OrderRecord>>(
+                      valueListenable: OrderHistoryStore.orders,
 
-                      ValueListenableBuilder<List<OrderRecord>>(
-                        valueListenable: OrderHistoryStore.orders,
-                        builder: (context, orders, child) {
-                          final todaySpending = _getTodaySpending(orders);
+                      builder: (context, orders, child) {
+                        final todaySpending =
+                        _getTodaySpending(orders);
 
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                        return Material(
+                          color: Colors.transparent,
+
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(15),
+
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => OrdersHistoryPage(),
+                                  builder: (context) =>
+                                      OrdersHistoryPage(),
                                 ),
                               );
                             },
+
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 8,
+                                horizontal: 13,
+                                vertical: 12,
                               ),
+
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(14),
+                                color: Colors.white.withValues(
+                                  alpha: 0.12,
+                                ),
+
+                                borderRadius:
+                                BorderRadius.circular(15),
+
+                                border: Border.all(
+                                  color: Colors.white.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                ),
                               ),
+
                               child: Row(
                                 children: [
-                                  const Icon(
-                                    Icons.arrow_downward_rounded,
-                                    color: Color(0xFF8FF0B0),
-                                    size: 12,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '₦${NumberFormat('#,##0.00').format(todaySpending)}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const Spacer(),
+
                                   Container(
-                                    height: 20,
-                                    width: 1,
-                                    color: Colors.white30,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  const Text(
-                                    'Today',
-                                    style: TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 12,
+                                    height: 35,
+                                    width: 35,
+
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF8FF0B0)
+                                          .withValues(alpha: 0.16),
+
+                                      borderRadius:
+                                      BorderRadius.circular(11),
+                                    ),
+
+                                    child: const Icon(
+                                      Icons.trending_down_rounded,
+                                      color: Color(0xFF8FF0B0),
+                                      size: 20,
                                     ),
                                   ),
-                                  const SizedBox(width: 5),
+
+                                  const SizedBox(width: 11),
+
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+
+                                      children: [
+                                        const Text(
+                                          "Today's Spending",
+                                          style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 3),
+
+                                        Text(
+                                          '₦${NumberFormat('#,##0.00').format(todaySpending)}',
+
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
                                   const Icon(
-                                    Icons.chevron_right,
+                                    Icons.chevron_right_rounded,
                                     color: Colors.white70,
-                                    size: 16,
+                                    size: 22,
                                   ),
                                 ],
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
+                    ),
 
+                    const SizedBox(height: 17),
 
-                      const SizedBox(height: 5),
+                    // ACTION BUTTONS
+                    Row(
+                      children: [
 
-                      // Action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 40,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                      const BuyItemsPage(),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.add_shopping_cart,
-                                  size: 21,
+                        Expanded(
+                          child: SizedBox(
+                            height: 46,
+
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const BuyItemsPage(),
+                                  ),
+                                );
+                              },
+
+                              icon: const Icon(
+                                Icons.add_shopping_cart_rounded,
+                                size: 19,
+                              ),
+
+                              label: const Text('Buy Items'),
+
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor:
+                                const Color(0xFF17458A),
+                                elevation: 0,
+
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                  BorderRadius.circular(13),
                                 ),
-                                label: const Text('Buy Items'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF17458A),
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  textStyle: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: SizedBox(
-                              height: 40,
-                              child: OutlinedButton.icon(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                      const MenuDestinationScreen(
-                                        title: 'Withdraw',
-                                      ),
+                        ),
+
+                        const SizedBox(width: 12),
+
+                        Expanded(
+                          child: SizedBox(
+                            height: 46,
+
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                    const MenuDestinationScreen(
+                                      title: 'Withdraw',
                                     ),
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.arrow_upward_rounded,
-                                  size: 21,
+                                  ),
+                                );
+                              },
+
+                              icon: const Icon(
+                                Icons.arrow_upward_rounded,
+                                size: 19,
+                              ),
+
+                              label: const Text('Withdraw'),
+
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+
+                                side: BorderSide(
+                                  color: Colors.white.withValues(
+                                    alpha: 0.65,
+                                  ),
                                 ),
-                                label: const Text('Withdraw'),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.white,
-                                  side: const BorderSide(
-                                    color: Colors.white70,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  textStyle: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                  BorderRadius.circular(13),
+                                ),
+
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ==========================================
+            // MENU SECTION
+            // ==========================================
+
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                18,
+                24,
+                18,
+                12,
+              ),
+
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+
+                        children: [
+                          Text(
+                            'Explore',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.bold,
+                              color: primaryText,
+                            ),
+                          ),
+
+                          const SizedBox(height: 4),
+
+                          Text(
+                            'Manage your account and activities.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: secondaryText,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+
+                      child: Text(
+                        '${_items.length} Services',
+                        style: TextStyle(
+                          color: secondaryText,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-
-              ],
-            ),
-          ),
-
-          // White menu section
-          Positioned(
-            top: 260,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
               ),
-              child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(
-                  16,
-                  24,
-                  16,
-                  24,
+            ),
+
+            // MENU GRID
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                5,
+                16,
+                30,
+              ),
+
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    final item = _items[index];
+
+                    return MenuCard(
+                      item: item,
+                      onTap: () => _openMenuScreen(item.label),
+                    );
+                  },
+
+                  childCount: _items.length,
                 ),
-                itemCount: _items.length,
-                physics: BouncingScrollPhysics(),
+
                 gridDelegate:
                 const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
@@ -467,24 +681,20 @@ class _TestPageState extends State<TestPage> {
                   mainAxisSpacing: 14,
                   childAspectRatio: 0.95,
                 ),
-                itemBuilder: (context, index) {
-                  final item = _items[index];
-
-                  return MenuCard(
-                    item: item,
-                    onTap: () => _openMenuScreen(item.label),
-                  );
-                },
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-// Placeholder destination for screens not implemented yet.
+
+// ==========================================
+// PLACEHOLDER DESTINATION SCREEN
+// ==========================================
+
 class MenuDestinationScreen extends StatelessWidget {
   final String title;
 
@@ -495,39 +705,72 @@ class MenuDestinationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final Color primaryColor = isDark
+        ? const Color(0xFF75B7F5)
+        : Colors.blue;
+
+    final Color textColor =
+        Theme.of(context).colorScheme.onSurface;
+
+    final Color secondaryText =
+        Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        backgroundColor: Colors.blue,
+        backgroundColor: isDark
+            ? const Color(0xFF17365D)
+            : Colors.blue,
         foregroundColor: Colors.white,
       ),
+
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _getIcon(title),
-              size: 70,
-              color: Colors.blue,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '$title Screen',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+        child: Padding(
+          padding: const EdgeInsets.all(25),
+
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+
+            children: [
+              Icon(
+                _getIcon(title),
+                size: 75,
+                color: primaryColor,
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'You can implement this screen here.',
-            ),
-          ],
+
+              const SizedBox(height: 20),
+
+              Text(
+                '$title Screen',
+                textAlign: TextAlign.center,
+
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: textColor,
+                ),
+              ),
+
+              const SizedBox(height: 9),
+
+              Text(
+                'You can implement this screen here.',
+                textAlign: TextAlign.center,
+
+                style: TextStyle(
+                  fontSize: 14,
+                  color: secondaryText,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-
 
   IconData _getIcon(String title) {
     switch (title) {
@@ -551,7 +794,11 @@ class MenuDestinationScreen extends StatelessWidget {
   }
 }
 
-// Search menu items by name.
+
+// ==========================================
+// MENU SEARCH DELEGATE
+// ==========================================
+
 class MenuSearchDelegate extends SearchDelegate<String> {
   final List<MenuItem> items;
   final ValueChanged<String> onSelected;
@@ -596,17 +843,42 @@ class MenuSearchDelegate extends SearchDelegate<String> {
       ),
     );
 
-    return ListView(
-      children: results.map((item) {
-        return ListTile(
-          leading: Icon(item.icon, color: item.color),
-          title: Text(item.label),
-          onTap: () {
-            close(context, item.label);
-            onSelected(item.label);
-          },
-        );
-      }).toList(),
+    final Color backgroundColor =
+        Theme.of(context).colorScheme.surface;
+
+    final Color textColor =
+        Theme.of(context).colorScheme.onSurface;
+
+    return Container(
+      color: backgroundColor,
+
+      child: ListView(
+        children: results.map((item) {
+          return ListTile(
+            leading: Icon(
+              item.icon,
+              color: item.color,
+            ),
+
+            title: Text(
+              item.label,
+              style: TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+
+            trailing: const Icon(
+              Icons.chevron_right_rounded,
+            ),
+
+            onTap: () {
+              close(context, item.label);
+              onSelected(item.label);
+            },
+          );
+        }).toList(),
+      ),
     );
   }
 }
