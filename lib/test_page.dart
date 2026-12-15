@@ -55,6 +55,8 @@ const List<MenuItem> _items = [
 
 class _TestPageState extends State<TestPage> {
 
+  bool _hideBalances = false;
+
   double _getTodaySpending(List<OrderRecord> orders) {
     final now = DateTime.now();
 
@@ -309,14 +311,36 @@ class _TestPageState extends State<TestPage> {
 
                     const SizedBox(height: 27),
 
-                    // BALANCE LABEL
-                    const Text(
-                      'Available Balance',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
+
+                    // BALANCE LABEL AND VISIBILITY BUTTON
+                    Row(
+                      children: [
+                        const Text(
+                          'Available Balance',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+
+                        const SizedBox(width: 6),
+
+                        GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _hideBalances = !_hideBalances;
+                            });
+                          },
+                          child: Icon(
+                            _hideBalances
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                        ),
+                      ],
                     ),
 
                     const SizedBox(height: 5),
@@ -349,8 +373,9 @@ class _TestPageState extends State<TestPage> {
                                 alignment: Alignment.centerLeft,
 
                                 child: Text(
-                                  NumberFormat('#,##0.00')
-                                      .format(balance),
+                                  _hideBalances
+                                  ? '****'
+                                  : NumberFormat('#,##0.00').format(balance),
 
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -454,7 +479,9 @@ class _TestPageState extends State<TestPage> {
                                         const SizedBox(height: 3),
 
                                         Text(
-                                          '₦${NumberFormat('#,##0.00').format(todaySpending)}',
+                                          _hideBalances
+                                              ? '₦****'
+                                              : '₦${NumberFormat('#,##0.00').format(todaySpending)}',
 
                                           style: const TextStyle(
                                             color: Colors.white,
